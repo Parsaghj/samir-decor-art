@@ -43,7 +43,7 @@ def send_service_request_email(service_request, image_path: Optional[str] = None
         msg['Subject'] = Header(f"New Microcement Service Request — #{service_request.id} — Samir Decor Art", 'utf-8')
         msg['Date'] = formatdate(localtime=True)
         
-        # Create plain text version
+        # Create plain text version (no HTML escaping needed for plain text)
         plain_text_body = f"""New Service Request Details:
 
 Customer Name: {service_request.first_name} {service_request.last_name}
