@@ -5,9 +5,11 @@ import re
 import os
 import uuid
 from PIL import Image
-from app.models.service_request import ServiceRequest
+from app.models.service_request import ServiceRequest, EmailStatus
 from app.database.session import SessionLocal
 from app.core.config import settings
+from app.services.email_service import send_service_request_email
+import logging
 
 router = APIRouter()
 
@@ -21,6 +23,9 @@ SUPPORTED_FORMATS = {'JPEG', 'PNG', 'WEBP'}
 MAX_IMAGE_WIDTH = 10000
 MAX_IMAGE_HEIGHT = 10000
 MAX_TOTAL_PIXELS = 80_000_000  # 80 million pixels
+
+# Configure logging
+logger = logging.getLogger(__name__)
 
 class ServiceRequestCreate(BaseModel):
     first_name: str = Field(..., min_length=1, max_length=100)
@@ -167,7 +172,7 @@ async def create_service_request(
             # Save the image and get path
             image_path = save_uploaded_image(image)
         
-        # Create service request
+        # Create service request (database operation first)
         db_request = ServiceRequest(
             first_name=request_data.first_name,
             last_name=request_data.last_name,
@@ -183,6 +188,23 @@ async def create_service_request(
         db.add(db_request)
         db.commit()
         db.refresh(db_request)
+        
+        # Send email AFTER successful database commit (critical order)
+        if settings.email_enabled:
+            success = send_service_request_email(db_request, image_path)
+            
+            # Update email status in database
+            if success:
+                db_request.email_status = EmailStatus.sent
+                db_request.email_sent_at = func.now()
+            else:
+                db_request.email_status = EmailStatus.failed
+                db_request.email_attempts += 1
+                # Note: We don't store the full error to avoid exposing secrets
+                db_request.email_last_error = "Failed to send email"
+            
+            db.commit()
+        
         return db_request
     except Exception as e:
         db.rollback()
