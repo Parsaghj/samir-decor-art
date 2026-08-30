@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 from app.api import api_router
 from app.core.config import settings
+from app.database.session import Base, engine
+
+# Create tables
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.app_name,

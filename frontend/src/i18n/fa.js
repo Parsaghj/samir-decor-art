@@ -79,5 +79,40 @@ export const fa = {
     emailPlaceholder: "EMAIL",
     phonePlaceholder: "PHONE",
     instagramPlaceholder: "INSTAGRAM_ID"
+  },
+  serviceRequest: {
+    title: "درخواست خدمات",
+    firstName: "نام",
+    lastName: "نام خانوادگی",
+    phone: "شماره تماس",
+    city: "شهر",
+    area: "متراژ تقریبی",
+    projectAddress: "آدرس پروژه",
+    projectLocation: "محل اجرا / نوع سطح",
+    projectDescription: "توضیحات پروژه",
+    projectImage: "تصویر پروژه",
+    openModal: "باز کردن فرم درخواست خدمات",
+    closeModal: "بستن",
+    submit: "ثبت",
+    cancel: "لغو",
+    submitting: "در حال ارسال...",
+    successMessage: "درخواست شما با موفقیت ثبت شد.",
+    validationError: "خطای اعتبارسنجی",
+    generalError: "خطایی رخ داده است. لطفاً دوباره تلاش کنید.",
+    selectedImage: "تصویر انتخاب شده",
+    clearImage: "حذف",
+    validation: {
+      firstNameRequired: "نام الزامی است.",
+      lastNameRequired: "نام خانوادگی الزامی است.",
+      phoneRequired: "شماره تماس الزامی است.",
+      invalidPhone: "لطفاً یک شماره تماس معتبر وارد کنید.",
+      cityRequired: "شهر الزامی است.",
+      areaRequired: "متراژ الزامی است.",
+      invalidArea: "لطفاً یک متراژ معتبر (بزرگتر از صفر) وارد کنید.",
+      addressRequired: "آدرس پروژه الزامی است.",
+      locationRequired: "محل اجرا الزامی است.",
+      descriptionRequired: "توضیحات پروژه الزامی است.",
+      descriptionTooShort: "توضیحات پروژه باید حداقل 10 کاراکتر باشد."
+    }
   }
 };

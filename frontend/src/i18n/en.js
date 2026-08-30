@@ -79,5 +79,40 @@ export const en = {
     emailPlaceholder: "EMAIL",
     phonePlaceholder: "PHONE",
     instagramPlaceholder: "INSTAGRAM_ID"
+  },
+  serviceRequest: {
+    title: "Request Service",
+    firstName: "First Name",
+    lastName: "Last Name",
+    phone: "Phone Number",
+    city: "City",
+    area: "Approximate Area",
+    projectAddress: "Project Address",
+    projectLocation: "Project Location / Surface Type",
+    projectDescription: "Project Description",
+    projectImage: "Project Image",
+    openModal: "Open service request modal",
+    closeModal: "Close",
+    submit: "Submit",
+    cancel: "Cancel",
+    submitting: "Submitting...",
+    successMessage: "Your request has been received successfully.",
+    validationError: "Validation error",
+    generalError: "An error occurred. Please try again.",
+    selectedImage: "Selected image",
+    clearImage: "Remove",
+    validation: {
+      firstNameRequired: "First name is required.",
+      lastNameRequired: "Last name is required.",
+      phoneRequired: "Phone number is required.",
+      invalidPhone: "Please enter a valid phone number.",
+      cityRequired: "City is required.",
+      areaRequired: "Area is required.",
+      invalidArea: "Please enter a valid area (greater than zero).",
+      addressRequired: "Project address is required.",
+      locationRequired: "Project location is required.",
+      descriptionRequired: "Project description is required.",
+      descriptionTooShort: "Project description must be at least 10 characters long."
+    }
   }
 };
