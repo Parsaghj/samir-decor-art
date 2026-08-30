@@ -19,11 +19,13 @@ const ServiceCTA = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [imageError, setImageError] = useState('');
 
   const openModal = () => {
     setIsModalOpen(true);
     setSubmitSuccess(false);
     setSubmitError('');
+    setImageError('');
   };
 
   const closeModal = () => {
@@ -43,6 +45,7 @@ const ServiceCTA = () => {
     setIsLoading(false);
     setSubmitSuccess(false);
     setSubmitError('');
+    setImageError('');
   };
 
   const handleInputChange = (e) => {
@@ -61,9 +64,31 @@ const ServiceCTA = () => {
     }
   };
 
+  const validateImage = (file) => {
+    // Check file size
+    if (file.size > 10 * 1024 * 1024) { // 10 MB
+      return t('serviceRequest.imageTooLarge');
+    }
+
+    // Check file type
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      return t('serviceRequest.invalidImageType');
+    }
+
+    return null;
+  };
+
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      const error = validateImage(file);
+      if (error) {
+        setImageError(error);
+        return;
+      }
+      
+      setImageError('');
       setFormData(prev => ({
         ...prev,
         projectImage: file
@@ -81,6 +106,7 @@ const ServiceCTA = () => {
     if (fileInput) {
       fileInput.value = '';
     }
+    setImageError('');
   };
 
   const validateForm = () => {
@@ -140,14 +166,15 @@ const ServiceCTA = () => {
     
     try {
       const requestData = {
-        first_name: formData.firstName.trim(),
-        last_name: formData.lastName.trim(),
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
         phone: formData.phone.trim(),
         city: formData.city.trim(),
         area: parseInt(formData.area),
-        project_address: formData.projectAddress.trim(),
-        project_location: formData.projectLocation.trim(),
-        project_description: formData.projectDescription.trim()
+        projectAddress: formData.projectAddress.trim(),
+        projectLocation: formData.projectLocation.trim(),
+        projectDescription: formData.projectDescription.trim(),
+        projectImage: formData.projectImage
       };
       
       await apiService.createServiceRequest(requestData);
@@ -345,7 +372,7 @@ const ServiceCTA = () => {
                   type="file"
                   id="projectImage"
                   name="projectImage"
-                  accept="image/*"
+                  accept="image/jpeg, image/png, image/webp"
                   onChange={handleImageChange}
                   className="image-input"
                 />
@@ -362,6 +389,7 @@ const ServiceCTA = () => {
                     </button>
                   </div>
                 )}
+                {imageError && <div className="error-message">{imageError}</div>}
               </div>
             </div>
 

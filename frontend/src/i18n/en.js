@@ -101,6 +101,8 @@ export const en = {
     generalError: "An error occurred. Please try again.",
     selectedImage: "Selected image",
     clearImage: "Remove",
+    imageTooLarge: "Image is too large. Maximum size is 10 MB.",
+    invalidImageType: "Invalid image type. Only JPEG, PNG, and WEBP are allowed.",
     validation: {
       firstNameRequired: "First name is required.",
       lastNameRequired: "Last name is required.",

@@ -101,6 +101,8 @@ export const fa = {
     generalError: "خطایی رخ داده است. لطفاً دوباره تلاش کنید.",
     selectedImage: "تصویر انتخاب شده",
     clearImage: "حذف",
+    imageTooLarge: "تصویر بیش از حد بزرگ است. حداکثر اندازه 10 مگابایت است.",
+    invalidImageType: "نوع تصویر نامعتبر است. فقط JPEG، PNG و WEBP مجاز هستند.",
     validation: {
       firstNameRequired: "نام الزامی است.",
       lastNameRequired: "نام خانوادگی الزامی است.",

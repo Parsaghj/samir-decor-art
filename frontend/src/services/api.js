@@ -5,12 +5,27 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000
 export const apiService = {
   async createServiceRequest(data) {
     try {
+      // Create FormData object
+      const formData = new FormData();
+      
+      // Add form fields
+      formData.append('first_name', data.firstName);
+      formData.append('last_name', data.lastName);
+      formData.append('phone', data.phone);
+      formData.append('city', data.city);
+      formData.append('area', data.area);
+      formData.append('project_address', data.projectAddress);
+      formData.append('project_location', data.projectLocation);
+      formData.append('project_description', data.projectDescription);
+      
+      // Add image if provided
+      if (data.projectImage) {
+        formData.append('image', data.projectImage);
+      }
+      
       const response = await fetch(`${API_BASE_URL}/api/service-requests`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
+        body: formData,
       });
 
       if (!response.ok) {
