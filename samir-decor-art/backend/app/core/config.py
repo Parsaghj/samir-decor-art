@@ -1,6 +1,7 @@
 from pydantic_settings import SettingsConfigDict
 from pydantic import BaseSettings
 import os
+from typing import Optional
 
 class Settings(BaseSettings):
     app_name: str = "Samir Decor Art"

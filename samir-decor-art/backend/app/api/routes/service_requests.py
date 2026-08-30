@@ -6,10 +6,11 @@ import os
 import uuid
 from PIL import Image
 from app.models.service_request import ServiceRequest, EmailStatus
-from app.database.session import SessionLocal
+from app.database.session import SessionLocal, Base
 from app.core.config import settings
 from app.services.email_service import send_service_request_email
 import logging
+from sqlalchemy import func
 
 router = APIRouter()
 
