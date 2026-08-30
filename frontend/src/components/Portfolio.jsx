@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '../i18n/index.js';
 
 const Portfolio = () => {
   const projects = Array.from({ length: 6 }, (_, i) => ({
@@ -9,7 +10,7 @@ const Portfolio = () => {
   return (
     <section className="portfolio" id="portfolio">
       <div className="container">
-        <h2>Portfolio</h2>
+        <h2>{t('portfolio.title')}</h2>
         <div className="portfolio-grid">
           {projects.map((project) => (
             <div key={project.id} className="portfolio-item">

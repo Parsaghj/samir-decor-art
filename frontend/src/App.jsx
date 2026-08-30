@@ -7,6 +7,10 @@ import WorkProcess from './components/WorkProcess'
 import Portfolio from './components/Portfolio'
 import ServiceCTA from './components/ServiceCTA'
 import Footer from './components/Footer'
+import { initLanguage } from './i18n/index.js'
+
+// Initialize language on app load
+initLanguage();
 
 function App() {
   return (

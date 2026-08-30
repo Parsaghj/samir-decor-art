@@ -1,24 +1,13 @@
 import React from 'react';
+import { t } from '../i18n/index.js';
 
 const SuitableSurfaces = () => {
-  const surfaces = [
-    "MDF",
-    "Prepared Wood",
-    "Properly Prepared Metal",
-    "Stone",
-    "Brick",
-    "Tile",
-    "Ceramic",
-    "Plastered Wall",
-    "Wall Covering / Drywall",
-    "Plaster",
-    "Concrete"
-  ];
+  const surfaces = t('suitableSurfaces.surfaces');
 
   return (
     <section className="suitable-surfaces">
       <div className="container">
-        <h2>Suitable Surfaces</h2>
+        <h2>{t('suitableSurfaces.title')}</h2>
         <div className="surfaces-grid">
           {surfaces.map((surface, index) => (
             <div key={index} className="surface-item">
@@ -27,7 +16,7 @@ const SuitableSurfaces = () => {
           ))}
         </div>
         <p className="surfaces-note">
-          "The substrate must be dry, clean, sound, stable, and free from active cracks before application."
+          {t('suitableSurfaces.note')}
         </p>
       </div>
     </section>

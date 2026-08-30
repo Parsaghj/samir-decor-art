@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '../i18n/index.js';
 
 const Footer = () => {
   return (
@@ -6,13 +7,13 @@ const Footer = () => {
       <div className="container">
         <div className="footer-content">
           <div className="footer-text">
-            <p>Let's create your next surface.</p>
-            <p>Contact us only via Instagram Direct, email, or phone.</p>
+            <p>{t('footer.text1')}</p>
+            <p>{t('footer.text2')}</p>
           </div>
           <div className="footer-contact">
-            <a href="mailto:EMAIL">Email</a>
-            <a href="tel:PHONE">Phone</a>
-            <a href="https://instagram.com/INSTAGRAM_ID">Instagram</a>
+            <a href="mailto:EMAIL">{t('footer.emailPlaceholder')}</a>
+            <a href="tel:PHONE">{t('footer.phonePlaceholder')}</a>
+            <a href="https://instagram.com/INSTAGRAM_ID">{t('footer.instagramPlaceholder')}</a>
           </div>
         </div>
       </div>

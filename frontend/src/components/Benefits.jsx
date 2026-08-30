@@ -1,28 +1,26 @@
 import React from 'react';
+import { t } from '../i18n/index.js';
 
 const Benefits = () => {
   const benefits = [
     {
-      title: "Water-Resistant System",
-      persianTitle: "سیستم مقاوم در برابر آب",
-      description: "Our water resistance depends on the correct sealing and protection system, as well as professional installation."
+      title: t('benefits.benefit1.title'),
+      description: t('benefits.benefit1.description')
     },
     {
-      title: "UV Resistant",
-      persianTitle: "مقاوم در برابر اشعه UV",
-      description: "Advanced microcement formulations provide excellent resistance to UV degradation for long-lasting beauty."
+      title: t('benefits.benefit2.title'),
+      description: t('benefits.benefit2.description')
     },
     {
-      title: "Seamless & Unified",
-      persianTitle: "یکپارچه و بدون درز",
-      description: "Microcement creates a continuous visual character with no joints or seams, offering a unified surface."
+      title: t('benefits.benefit3.title'),
+      description: t('benefits.benefit3.description')
     }
   ];
 
   return (
     <section className="benefits">
       <div className="container">
-        <h2>Benefits</h2>
+        <h2>{t('benefits.title')}</h2>
         <div className="benefits-grid">
           {benefits.map((benefit, index) => (
             <div key={index} className="benefit-card">

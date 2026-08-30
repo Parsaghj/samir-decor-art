@@ -108,6 +108,11 @@ body {
   color: var(--white);
 }
 
+.lang-btn.active {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
 .mobile-menu-btn {
   display: none;
   flex-direction: column;
@@ -480,4 +485,46 @@ body {
   .logo h2 {
     font-size: 1.2rem;
   }
+}
+
+/* RTL styles */
+[dir="rtl"] .header-container {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .desktop-nav ul {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .hero-content {
+  text-align: right;
+}
+
+[dir="rtl"] .hero-buttons {
+  justify-content: flex-end;
+}
+
+[dir="rtl"] .benefits-grid {
+  grid-template-columns: 1fr;
+}
+
+[dir="rtl"] .process-steps {
+  grid-template-columns: 1fr;
+}
+
+[dir="rtl"] .portfolio-grid {
+  grid-template-columns: 1fr;
+}
+
+[dir="rtl"] .footer-content {
+  text-align: right;
+}
+
+[dir="rtl"] .footer-contact {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+[dir="rtl"] .surfaces-grid {
+  grid-template-columns: repeat(2, 1fr);
 }
