@@ -1,20 +1,18 @@
 from pydantic_settings import SettingsConfigDict
 from pydantic import BaseSettings
-import os
-from typing import Optional
 
 class Settings(BaseSettings):
     app_name: str = "Samir Decor Art"
-    database_url: str = "sqlite:///./app.db"
-    base_path: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    
-    # SMTP Configuration
-    smtp_host: Optional[str] = None
-    smtp_port: Optional[int] = None
-    smtp_username: Optional[str] = None
-    smtp_password: Optional[str] = None
-    smtp_from_email: Optional[str] = None
-    smtp_to_email: Optional[str] = None
+    database_url: str = "sqlite:///./test.db"
+    secret_key: str = "your-secret-key-here"
+    smtp_host: str = "localhost"
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = "noreply@samirdecorart.com"
+    business_email: str = "info@samirdecorart.com"
+    smtp_timeout: int = 30
+    email_enabled: bool = False
     
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

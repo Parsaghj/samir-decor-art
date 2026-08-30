@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import { t } from '../i18n/index.js';
-import { apiService } from '../services/api.js';
+import React, { useState, useEffect } from 'react';
+import { t } from '../i18n';
 
 const ServiceCTA = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,10 +41,6 @@ const ServiceCTA = () => {
       projectImage: null
     });
     setErrors({});
-    setIsLoading(false);
-    setSubmitSuccess(false);
-    setSubmitError('');
-    setImageError('');
   };
 
   const handleInputChange = (e) => {
@@ -85,6 +80,10 @@ const ServiceCTA = () => {
       const error = validateImage(file);
       if (error) {
         setImageError(error);
+        setFormData(prev => ({
+          ...prev,
+          projectImage: null
+        }));
         return;
       }
       
@@ -93,6 +92,13 @@ const ServiceCTA = () => {
         ...prev,
         projectImage: file
       }));
+    } else {
+      // User cleared the file input
+      setFormData(prev => ({
+        ...prev,
+        projectImage: null
+      }));
+      setImageError('');
     }
   };
 
@@ -122,7 +128,7 @@ const ServiceCTA = () => {
     
     if (!formData.phone.trim()) {
       newErrors.phone = t('serviceRequest.validation.phoneRequired');
-    } else if (!/^[0-9\s\-\+\(\)]+$/.test(formData.phone)) {
+    } else if (!/^\d{10,}$/.test(formData.phone.replace(/\D/g, ''))) {
       newErrors.phone = t('serviceRequest.validation.invalidPhone');
     }
     
@@ -132,7 +138,7 @@ const ServiceCTA = () => {
     
     if (!formData.area) {
       newErrors.area = t('serviceRequest.validation.areaRequired');
-    } else if (isNaN(formData.area) || formData.area <= 0) {
+    } else if (isNaN(formData.area) || formData.area < 0) {
       newErrors.area = t('serviceRequest.validation.invalidArea');
     }
     
@@ -146,8 +152,6 @@ const ServiceCTA = () => {
     
     if (!formData.projectDescription.trim()) {
       newErrors.projectDescription = t('serviceRequest.validation.descriptionRequired');
-    } else if (formData.projectDescription.trim().length < 10) {
-      newErrors.projectDescription = t('serviceRequest.validation.descriptionTooShort');
     }
     
     setErrors(newErrors);
@@ -165,22 +169,55 @@ const ServiceCTA = () => {
     setSubmitError('');
     
     try {
-      const requestData = {
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
-        phone: formData.phone.trim(),
-        city: formData.city.trim(),
-        area: parseInt(formData.area),
-        projectAddress: formData.projectAddress.trim(),
-        projectLocation: formData.projectLocation.trim(),
-        projectDescription: formData.projectDescription.trim(),
-        projectImage: formData.projectImage
-      };
+      // Create FormData object
+      const formDataToSend = new FormData();
       
-      await apiService.createServiceRequest(requestData);
-      setSubmitSuccess(true);
+      // Add form fields
+      formDataToSend.append('first_name', formData.firstName);
+      formDataToSend.append('last_name', formData.lastName);
+      formDataToSend.append('phone', formData.phone);
+      formDataToSend.append('city', formData.city);
+      formDataToSend.append('area', formData.area);
+      formDataToSend.append('project_address', formData.projectAddress);
+      formDataToSend.append('project_location', formData.projectLocation);
+      formDataToSend.append('project_description', formData.projectDescription);
+      
+      // Add image if provided
+      if (formData.projectImage) {
+        formDataToSend.append('image', formData.projectImage);
+      }
+      
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/service-requests`, {
+        method: 'POST',
+        body: formDataToSend,
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        setSubmitSuccess(true);
+        // Reset form after successful submission
+        setFormData({
+          firstName: '',
+          lastName: '',
+          phone: '',
+          city: '',
+          area: '',
+          projectAddress: '',
+          projectLocation: '',
+          projectDescription: '',
+          projectImage: null
+        });
+        // Reset file input
+        const fileInput = document.getElementById('projectImage');
+        if (fileInput) {
+          fileInput.value = '';
+        }
+      } else {
+        setSubmitError(result.detail || t('serviceRequest.submitError'));
+      }
     } catch (error) {
-      setSubmitError(error.message || t('serviceRequest.generalError'));
+      setSubmitError(t('serviceRequest.networkError'));
     } finally {
       setIsLoading(false);
     }
@@ -192,7 +229,7 @@ const ServiceCTA = () => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isModalOpen) {
       document.addEventListener('keydown', handleKeyDown);
       return () => {
@@ -201,222 +238,181 @@ const ServiceCTA = () => {
     }
   }, [isModalOpen]);
 
-  if (!isModalOpen) {
-    return (
-      <section className="service-cta" id="request-service">
-        <div className="container">
-          <h2>{t('serviceCTA.title')}</h2>
-          <button 
-            className="btn-primary" 
-            onClick={openModal}
-            aria-label={t('serviceRequest.openModal')}
-          >
-            {t('serviceCTA.title')}
-          </button>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <div className="modal-overlay" onClick={closeModal}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <div className="modal-header">
+    <section className="service-cta">
+      <div className="container">
+        <div className="cta-content">
           <h2>{t('serviceRequest.title')}</h2>
-          <button 
-            className="modal-close-btn" 
-            onClick={closeModal}
-            aria-label={t('serviceRequest.closeModal')}
-          >
-            ×
+          <p>{t('serviceRequest.description')}</p>
+          <button className="btn-primary" onClick={openModal}>
+            {t('serviceRequest.openForm')}
           </button>
         </div>
-        
-        {submitSuccess ? (
-          <div className="modal-success">
-            <p>{t('serviceRequest.successMessage')}</p>
-            <button 
-              className="btn-primary" 
-              onClick={closeModal}
-              aria-label={t('serviceRequest.closeModal')}
-            >
-              {t('serviceRequest.closeModal')}
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="service-request-form">
-            <div className="form-group">
-              <label htmlFor="firstName">{t('serviceRequest.firstName')} *</label>
-              <input
-                type="text"
-                id="firstName"
-                name="firstName"
-                value={formData.firstName}
-                onChange={handleInputChange}
-                className={errors.firstName ? 'error' : ''}
-                aria-invalid={!!errors.firstName}
-                aria-describedby={errors.firstName ? "firstName-error" : undefined}
-              />
-              {errors.firstName && <span id="firstName-error" className="error-message">{errors.firstName}</span>}
-            </div>
 
-            <div className="form-group">
-              <label htmlFor="lastName">{t('serviceRequest.lastName')} *</label>
-              <input
-                type="text"
-                id="lastName"
-                name="lastName"
-                value={formData.lastName}
-                onChange={handleInputChange}
-                className={errors.lastName ? 'error' : ''}
-                aria-invalid={!!errors.lastName}
-                aria-describedby={errors.lastName ? "lastName-error" : undefined}
-              />
-              {errors.lastName && <span id="lastName-error" className="error-message">{errors.lastName}</span>}
-            </div>
+        {/* Modal */}
+        {isModalOpen && (
+          <div className="modal-overlay" onClick={closeModal}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <h3>{t('serviceRequest.modalTitle')}</h3>
+                <button className="modal-close" onClick={closeModal}>&times;</button>
+              </div>
+              
+              {submitSuccess ? (
+                <div className="modal-success">
+                  <p>{t('serviceRequest.successMessage')}</p>
+                  <button className="btn-secondary" onClick={closeModal}>
+                    {t('serviceRequest.close')}
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="service-request-form">
+                  <div className="form-group">
+                    <label htmlFor="firstName">{t('serviceRequest.firstName')}</label>
+                    <input
+                      type="text"
+                      id="firstName"
+                      name="firstName"
+                      value={formData.firstName}
+                      onChange={handleInputChange}
+                      className={errors.firstName ? 'error' : ''}
+                    />
+                    {errors.firstName && <span className="error-message">{errors.firstName}</span>}
+                  </div>
 
-            <div className="form-group">
-              <label htmlFor="phone">{t('serviceRequest.phone')} *</label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                value={formData.phone}
-                onChange={handleInputChange}
-                className={errors.phone ? 'error' : ''}
-                aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? "phone-error" : undefined}
-              />
-              {errors.phone && <span id="phone-error" className="error-message">{errors.phone}</span>}
-            </div>
+                  <div className="form-group">
+                    <label htmlFor="lastName">{t('serviceRequest.lastName')}</label>
+                    <input
+                      type="text"
+                      id="lastName"
+                      name="lastName"
+                      value={formData.lastName}
+                      onChange={handleInputChange}
+                      className={errors.lastName ? 'error' : ''}
+                    />
+                    {errors.lastName && <span className="error-message">{errors.lastName}</span>}
+                  </div>
 
-            <div className="form-group">
-              <label htmlFor="city">{t('serviceRequest.city')} *</label>
-              <input
-                type="text"
-                id="city"
-                name="city"
-                value={formData.city}
-                onChange={handleInputChange}
-                className={errors.city ? 'error' : ''}
-                aria-invalid={!!errors.city}
-                aria-describedby={errors.city ? "city-error" : undefined}
-              />
-              {errors.city && <span id="city-error" className="error-message">{errors.city}</span>}
-            </div>
+                  <div className="form-group">
+                    <label htmlFor="phone">{t('serviceRequest.phone')}</label>
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      className={errors.phone ? 'error' : ''}
+                    />
+                    {errors.phone && <span className="error-message">{errors.phone}</span>}
+                  </div>
 
-            <div className="form-group">
-              <label htmlFor="area">{t('serviceRequest.area')} *</label>
-              <input
-                type="number"
-                id="area"
-                name="area"
-                value={formData.area}
-                onChange={handleInputChange}
-                className={errors.area ? 'error' : ''}
-                aria-invalid={!!errors.area}
-                aria-describedby={errors.area ? "area-error" : undefined}
-              />
-              {errors.area && <span id="area-error" className="error-message">{errors.area}</span>}
-            </div>
+                  <div className="form-group">
+                    <label htmlFor="city">{t('serviceRequest.city')}</label>
+                    <input
+                      type="text"
+                      id="city"
+                      name="city"
+                      value={formData.city}
+                      onChange={handleInputChange}
+                      className={errors.city ? 'error' : ''}
+                    />
+                    {errors.city && <span className="error-message">{errors.city}</span>}
+                  </div>
 
-            <div className="form-group">
-              <label htmlFor="projectAddress">{t('serviceRequest.projectAddress')} *</label>
-              <input
-                type="text"
-                id="projectAddress"
-                name="projectAddress"
-                value={formData.projectAddress}
-                onChange={handleInputChange}
-                className={errors.projectAddress ? 'error' : ''}
-                aria-invalid={!!errors.projectAddress}
-                aria-describedby={errors.projectAddress ? "address-error" : undefined}
-              />
-              {errors.projectAddress && <span id="address-error" className="error-message">{errors.projectAddress}</span>}
-            </div>
+                  <div className="form-group">
+                    <label htmlFor="area">{t('serviceRequest.area')}</label>
+                    <input
+                      type="number"
+                      id="area"
+                      name="area"
+                      value={formData.area}
+                      onChange={handleInputChange}
+                      className={errors.area ? 'error' : ''}
+                    />
+                    {errors.area && <span className="error-message">{errors.area}</span>}
+                  </div>
 
-            <div className="form-group">
-              <label htmlFor="projectLocation">{t('serviceRequest.projectLocation')} *</label>
-              <input
-                type="text"
-                id="projectLocation"
-                name="projectLocation"
-                value={formData.projectLocation}
-                onChange={handleInputChange}
-                className={errors.projectLocation ? 'error' : ''}
-                aria-invalid={!!errors.projectLocation}
-                aria-describedby={errors.projectLocation ? "location-error" : undefined}
-              />
-              {errors.projectLocation && <span id="location-error" className="error-message">{errors.projectLocation}</span>}
-            </div>
+                  <div className="form-group">
+                    <label htmlFor="projectAddress">{t('serviceRequest.projectAddress')}</label>
+                    <input
+                      type="text"
+                      id="projectAddress"
+                      name="projectAddress"
+                      value={formData.projectAddress}
+                      onChange={handleInputChange}
+                      className={errors.projectAddress ? 'error' : ''}
+                    />
+                    {errors.projectAddress && <span className="error-message">{errors.projectAddress}</span>}
+                  </div>
 
-            <div className="form-group">
-              <label htmlFor="projectDescription">{t('serviceRequest.projectDescription')} *</label>
-              <textarea
-                id="projectDescription"
-                name="projectDescription"
-                value={formData.projectDescription}
-                onChange={handleInputChange}
-                rows="4"
-                className={errors.projectDescription ? 'error' : ''}
-                aria-invalid={!!errors.projectDescription}
-                aria-describedby={errors.projectDescription ? "description-error" : undefined}
-              />
-              {errors.projectDescription && <span id="description-error" className="error-message">{errors.projectDescription}</span>}
-            </div>
+                  <div className="form-group">
+                    <label htmlFor="projectLocation">{t('serviceRequest.projectLocation')}</label>
+                    <input
+                      type="text"
+                      id="projectLocation"
+                      name="projectLocation"
+                      value={formData.projectLocation}
+                      onChange={handleInputChange}
+                      className={errors.projectLocation ? 'error' : ''}
+                    />
+                    {errors.projectLocation && <span className="error-message">{errors.projectLocation}</span>}
+                  </div>
 
-            <div className="form-group">
-              <label htmlFor="projectImage">{t('serviceRequest.projectImage')}</label>
-              <div className="image-upload-container">
-                <input
-                  type="file"
-                  id="projectImage"
-                  name="projectImage"
-                  accept="image/jpeg, image/png, image/webp"
-                  onChange={handleImageChange}
-                  className="image-input"
-                />
-                {formData.projectImage && (
-                  <div className="selected-image-info">
-                    <span>{t('serviceRequest.selectedImage')}: {formData.projectImage.name}</span>
+                  <div className="form-group">
+                    <label htmlFor="projectDescription">{t('serviceRequest.projectDescription')}</label>
+                    <textarea
+                      id="projectDescription"
+                      name="projectDescription"
+                      value={formData.projectDescription}
+                      onChange={handleInputChange}
+                      rows="4"
+                      className={errors.projectDescription ? 'error' : ''}
+                    />
+                    {errors.projectDescription && <span className="error-message">{errors.projectDescription}</span>}
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="projectImage">{t('serviceRequest.projectImage')}</label>
+                    <input
+                      type="file"
+                      id="projectImage"
+                      name="projectImage"
+                      accept="image/jpeg, image/png, image/webp"
+                      onChange={handleImageChange}
+                    />
+                    {imageError && <span className="error-message">{imageError}</span>}
+                    {formData.projectImage && (
+                      <div className="image-preview">
+                        <button type="button" onClick={clearImage}>{t('serviceRequest.clearImage')}</button>
+                      </div>
+                    )}
+                  </div>
+
+                  {submitError && <div className="error-message">{submitError}</div>}
+
+                  <div className="form-actions">
                     <button 
                       type="button" 
-                      onClick={clearImage}
-                      className="clear-image-btn"
-                      aria-label={t('serviceRequest.clearImage')}
+                      className="btn-secondary"
+                      onClick={closeModal}
                     >
-                      {t('serviceRequest.clearImage')}
+                      {t('serviceRequest.cancel')}
+                    </button>
+                    <button 
+                      type="submit" 
+                      className="btn-primary"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? t('serviceRequest.submitting') : t('serviceRequest.submit')}
                     </button>
                   </div>
-                )}
-                {imageError && <div className="error-message">{imageError}</div>}
-              </div>
+                </form>
+              )}
             </div>
-
-            {submitError && <div className="error-message">{submitError}</div>}
-
-            <div className="form-actions">
-              <button 
-                type="button" 
-                className="btn-secondary"
-                onClick={closeModal}
-                aria-label={t('serviceRequest.cancel')}
-              >
-                {t('serviceRequest.cancel')}
-              </button>
-              <button 
-                type="submit" 
-                className="btn-primary"
-                disabled={isLoading}
-                aria-label={t('serviceRequest.submit')}
-              >
-                {isLoading ? t('serviceRequest.submitting') : t('serviceRequest.submit')}
-              </button>
-            </div>
-          </form>
+          </div>
         )}
       </div>
-    </div>
+    </section>
   );
 };
 
